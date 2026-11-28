@@ -189,6 +189,30 @@ test('the state key says how many states there are, and the number is right', ()
     `the heading says ${claimed} but ${rendered} distinct treatments are rendered on the axes`);
 });
 
+test('the summary strip counts the axes as they are rendered, never by hand', () => {
+  const header = html.match(/<header class="head">([\s\S]*?)<\/header>/)[1];
+  const summary = header.match(/<div class="summary">([\s\S]*?)<\/div>/);
+  assert.ok(summary, 'the summary strip sits in the header');
+  assert.ok(header.indexOf('class="summary"') < header.indexOf('class="freshness"'),
+    'directly under the title, before the freshness block');
+
+  const lines = [...summary[1].matchAll(
+    /<li data-summary-state="([a-z_]+)">[\s\S]*?<span class="summary-count">(\d+)<\/span>/g,
+  )].map((m) => ({ state: m[1], count: Number(m[2]) }));
+  assert.deepEqual(lines.map((l) => l.state), ['present', 'feed_silent', 'no_field', 'open_question'],
+    'one line per state');
+
+  const sections = [...html.matchAll(/<section class="axis [^"]+" data-axis="[a-z_]+" data-state="([a-z_]+)">/g)]
+    .map((m) => m[1]);
+  assert.equal(sections.length, AXES.length);
+  assert.equal(lines.reduce((sum, l) => sum + l.count, 0), sections.length,
+    'the four counts sum to the number of axes rendered');
+  for (const { state, count } of lines) {
+    assert.equal(count, sections.filter((s) => s === state).length,
+      `the count for ${state} equals the number of axis sections carrying that state`);
+  }
+});
+
 test('the closing sentence makes the point about all four, not about two of three', () => {
   assert.match(html, /No two of the four are ever shown alike/);
   assert.match(html, /merging any pair of them would hide the thing this card exists to show/);

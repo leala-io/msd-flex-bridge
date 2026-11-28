@@ -49,6 +49,13 @@ h3 { font-size: 1rem; margin: 0 0 .5rem; }
 .subtitle { margin: 0 0 1rem; font-size: 1.05rem; color: var(--ink-soft); }
 .intro { margin: 0; max-width: 46rem; }
 
+/* Summary strip: one line per state, counted from the same assignment as the axes. */
+.summary { margin: 0 0 1.25rem; }
+.summary-counts { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.summary-counts .state-badge { margin: 0 .5rem 0 0; }
+.summary-count { font-weight: 600; }
+.summary .note { margin-top: .5rem; }
+
 .head { border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; margin-bottom: 1.75rem; }
 
 section { margin-bottom: 2.25rem; }

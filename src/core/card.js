@@ -248,10 +248,71 @@ export function formatDate(isoLike, strings) {
   return `${Number(day)} ${name} ${year}`;
 }
 
-function renderAxis(axis, doc, register, strings) {
+/**
+ * The register entry an absent axis reads its state from.
+ *
+ * @throws {Error} when the register lacks it — the card reads the register
+ *         rather than deciding the state itself.
+ */
+function registerEntryFor(axis, register) {
+  const entry = register.find((e) => e.category === axis.register);
+  if (entry === undefined) {
+    throw new Error(
+      `the axis "${axis.id}" expects residual register entry "${axis.register}", which is absent; `
+      + 'the card reads the register rather than deciding the state itself, so a missing entry is '
+      + 'a stop, not something to fill in here',
+    );
+  }
+  return entry;
+}
+
+/**
+ * The one state assignment on the card. The axes are rendered from it and the
+ * summary strip counts it, so the two cannot disagree.
+ *
+ * @returns {'present'|'feed_silent'|'no_field'|'open_question'}
+ */
+export function axisState(axis, register) {
+  if (axis.openQuestion) return 'open_question';
+  if (!axis.register) return 'present';
+  return stateFromRegister(registerEntryFor(axis, register));
+}
+
+/** The four states in the order the card names them. */
+const STATE_ORDER = ['present', 'feed_silent', 'no_field', 'open_question'];
+
+const STATE_TREATMENT = {
+  present: ['state-present', 'statePresent'],
+  feed_silent: ['state-feed-silent', 'stateFeedSilent'],
+  no_field: ['state-no-field', 'stateNoField'],
+  open_question: ['state-open-question', 'stateOpenQuestion'],
+};
+
+/**
+ * One line per state with the number of axes in it, counted from the same
+ * assignment that renders the axes — never written by hand.
+ */
+function renderSummary(assigned, strings) {
+  const items = STATE_ORDER.map((state) => {
+    const count = assigned.filter((a) => a.state === state).length;
+    const [cls, labelKey] = STATE_TREATMENT[state];
+    const unit = count === 1 ? strings.summaryAxis : strings.summaryAxes;
+    return `          <li data-summary-state="${state}"><span class="state-badge ${cls}">${esc(strings[labelKey])}</span> <span class="summary-count">${count}</span> ${esc(unit)}</li>`;
+  });
+  return [
+    '      <div class="summary">',
+    '        <ul class="summary-counts">',
+    ...items,
+    '        </ul>',
+    `        <p class="note">${esc(strings.summaryNote)}</p>`,
+    '      </div>',
+  ].join('\n');
+}
+
+function renderAxis(axis, state, doc, register, strings) {
   const label = AXIS_LABELS[axis.id];
 
-  if (axis.openQuestion) {
+  if (state === 'open_question') {
     const note = OPEN_QUESTION_NOTES[axis.openQuestion];
     if (note === undefined) {
       throw new Error(`the axis "${axis.id}" is an open question with no note explaining why`);
@@ -266,7 +327,7 @@ function renderAxis(axis, doc, register, strings) {
     ].join('\n');
   }
 
-  if (!axis.register) {
+  if (state === 'present') {
     const values = presentValues(axis.id, doc, strings);
     const note = axis.id === 'response_time'
       ? `        <p class="axis-note">${esc(strings.responseNote)}</p>`
@@ -285,16 +346,7 @@ function renderAxis(axis, doc, register, strings) {
     ].filter((line) => line !== null).join('\n');
   }
 
-  const entry = register.find((e) => e.category === axis.register);
-  if (entry === undefined) {
-    throw new Error(
-      `the axis "${axis.id}" expects residual register entry "${axis.register}", which is absent; `
-      + 'the card reads the register rather than deciding the state itself, so a missing entry is '
-      + 'a stop, not something to fill in here',
-    );
-  }
-
-  const state = stateFromRegister(entry);
+  const entry = registerEntryFor(axis, register);
   const { stateLabel, stateClass } = registerTreatment(state, strings);
 
   return [
@@ -383,6 +435,7 @@ export function renderCard({ msd, residuals, strings }) {
   }
 
   const provider = msd.provider;
+  const assigned = AXES.map((axis) => ({ axis, state: axisState(axis, residuals) }));
 
   return [
     '<!DOCTYPE html>',
@@ -398,8 +451,9 @@ export function renderCard({ msd, residuals, strings }) {
     '    <header class="head">',
     `      <h1>${esc(strings.title)}</h1>`,
     `      <p class="subtitle">${esc(strings.subtitle)}</p>`,
+    renderSummary(assigned, strings),
     '',
-    // Directly under the title, because a reader who skims meets it here. It
+    // Under the title and the summary, because a reader who skims meets it here. It
     // used to sit below as a machine timestamp, which reads as an identifier
     // rather than as a date.
     '      <div class="freshness">',
@@ -438,7 +492,7 @@ export function renderCard({ msd, residuals, strings }) {
     `      <p class="note">${esc(strings.axesNote)}</p>`,
     `      <p class="note">${esc(strings.axesFraming)}</p>`,
     `      <p class="note">${esc(strings.axesSourcesLink)} <a href="${esc(strings.axesSourcesHref)}">${esc(strings.axesSourcesLinkText)}</a></p>`,
-    ...AXES.map((axis) => renderAxis(axis, msd, residuals, strings)),
+    ...assigned.map(({ axis, state }) => renderAxis(axis, state, msd, residuals, strings)),
     `      <p class="note"><span class="freshness-label">${esc(strings.daysLegendLabel)}</span> ${esc(strings.daysLegend)}</p>`,
     '    </section>',
     '',

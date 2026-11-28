@@ -35,6 +35,12 @@ export const en = {
     + 'is computed, completed or guessed. The axes that stay empty are the point of this card, not '
     + 'a shortfall in it.',
 
+  summaryAxis: 'axis',
+  summaryAxes: 'axes',
+  summaryNote:
+    'The empty axes are the point: each one says whether this feed is silent, the description '
+    + 'model has no field, or a norm comparison left the question open.',
+
   /** Month names, so a date can be written unambiguously without a locale API. */
   monthNames: [
     'January', 'February', 'March', 'April', 'May', 'June',
