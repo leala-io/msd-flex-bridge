@@ -2,8 +2,9 @@
  * card.js — the service card (P3/K)
  *
  * Evidence, not illustration. The card shows a fixed set of description axes,
- * filled from a real published feed — and the axes that stay empty because a
- * discovery format does not carry them. The axis set is decided in advance and
+ * filled from a real published feed — and the axes that stay empty, because this
+ * feed does not say, because the description model has no field, or because a
+ * norm comparison left the question open. The axis set is decided in advance and
  * is **not** reduced to what this feed happens to fill: the empty axes carry the
  * argument.
  *
@@ -12,15 +13,21 @@
  *
  * ── THE DISTINCTION THIS FILE EXISTS TO PROTECT ─────────────────────────────
  *
- * Three states, three treatments, never merged:
+ * Four states, four treatments, never merged:
  *
- *   present      the feed carries it, the document carries it
- *   feed_silent  the model HAS the field; this feed leaves it empty
- *                — a statement about one feed
- *   no_field     nothing could carry it, whatever the feed said
- *                — a statement about the model, against our own argument
+ *   present        the feed carries it, the document carries it
+ *   feed_silent    the model HAS the field; this feed leaves it empty
+ *                  — a statement about one feed
+ *   no_field       nothing could carry it, whatever the feed said
+ *                  — a statement about the model, against our own argument
+ *   open_question  named by the norm, silent in the feed, no key in the model
+ *                  — reached by comparing a norm with the schema, not by a build
  *
- * Rendering the last two alike would normalise away the whole point, and it
+ * Three of them (present, feed_silent, no_field) come from the document and the
+ * residual register; the fourth comes from comparing a norm with the schema and
+ * is deliberately kept out of the register.
+ *
+ * Rendering feed_silent and no_field alike would normalise away the whole point, and it
  * would be as invisible afterwards as conflating "empty" with "absent" would
  * have been in the roundtrip diff. `test/card.test.js` fails if they converge.
  *
@@ -46,7 +53,8 @@ import { renderMap, escapeXml } from './card-map.js';
 /* --------------------------------------------------- register → card state */
 
 /**
- * The register's own vocabulary, mapped to the card's three states.
+ * The register's own vocabulary, mapped to the two absent states the register
+ * decides (feed_silent, no_field).
  *
  * `field_exists` is the only value that means "the model could hold this". The
  * other two both mean the model has no field today; whether a candidate has been
@@ -99,7 +107,7 @@ export function stateFromRegister(entry) {
 const AXES = [
   { id: 'service_area', groundedIn: 'reviewed under the norm’s service-area criterion · in the passenger-guide template' },
   { id: 'operating_hours', groundedIn: 'reviewed under the norm’s hours-and-days-of-service criterion · in the passenger-guide template' },
-  { id: 'booking_rules', groundedIn: 'part of the norm’s response-time criterion, which covers reservation handling · in the passenger-guide template' },
+  { id: 'booking_rules', groundedIn: 'part of the norm’s response-time criterion, which covers reservation handling · in the passenger-guide template', residualNotes: ['web_booking_channel'] },
   { id: 'response_time', groundedIn: 'reviewed under the norm’s response-time criterion' },
   { id: 'fares', groundedIn: 'reviewed under the norm’s fares criterion · in the passenger-guide template', register: 'fares' },
   { id: 'capacity', groundedIn: 'reviewed under the norm’s capacity-constraints criterion, which forbids rationing rather than asking for a fleet description', openQuestion: 'capacity' },
@@ -240,10 +248,71 @@ export function formatDate(isoLike, strings) {
   return `${Number(day)} ${name} ${year}`;
 }
 
-function renderAxis(axis, doc, register, strings) {
+/**
+ * The register entry an absent axis reads its state from.
+ *
+ * @throws {Error} when the register lacks it — the card reads the register
+ *         rather than deciding the state itself.
+ */
+function registerEntryFor(axis, register) {
+  const entry = register.find((e) => e.category === axis.register);
+  if (entry === undefined) {
+    throw new Error(
+      `the axis "${axis.id}" expects residual register entry "${axis.register}", which is absent; `
+      + 'the card reads the register rather than deciding the state itself, so a missing entry is '
+      + 'a stop, not something to fill in here',
+    );
+  }
+  return entry;
+}
+
+/**
+ * The one state assignment on the card. The axes are rendered from it and the
+ * summary strip counts it, so the two cannot disagree.
+ *
+ * @returns {'present'|'feed_silent'|'no_field'|'open_question'}
+ */
+export function axisState(axis, register) {
+  if (axis.openQuestion) return 'open_question';
+  if (!axis.register) return 'present';
+  return stateFromRegister(registerEntryFor(axis, register));
+}
+
+/** The four states in the order the card names them. */
+const STATE_ORDER = ['present', 'feed_silent', 'no_field', 'open_question'];
+
+const STATE_TREATMENT = {
+  present: ['state-present', 'statePresent'],
+  feed_silent: ['state-feed-silent', 'stateFeedSilent'],
+  no_field: ['state-no-field', 'stateNoField'],
+  open_question: ['state-open-question', 'stateOpenQuestion'],
+};
+
+/**
+ * One line per state with the number of axes in it, counted from the same
+ * assignment that renders the axes — never written by hand.
+ */
+function renderSummary(assigned, strings) {
+  const items = STATE_ORDER.map((state) => {
+    const count = assigned.filter((a) => a.state === state).length;
+    const [cls, labelKey] = STATE_TREATMENT[state];
+    const unit = count === 1 ? strings.summaryAxis : strings.summaryAxes;
+    return `          <li data-summary-state="${state}"><span class="state-badge ${cls}">${esc(strings[labelKey])}</span> <span class="summary-count">${count}</span> ${esc(unit)}</li>`;
+  });
+  return [
+    '      <div class="summary">',
+    '        <ul class="summary-counts">',
+    ...items,
+    '        </ul>',
+    `        <p class="note">${esc(strings.summaryNote)}</p>`,
+    '      </div>',
+  ].join('\n');
+}
+
+function renderAxis(axis, state, doc, register, strings) {
   const label = AXIS_LABELS[axis.id];
 
-  if (axis.openQuestion) {
+  if (state === 'open_question') {
     const note = OPEN_QUESTION_NOTES[axis.openQuestion];
     if (note === undefined) {
       throw new Error(`the axis "${axis.id}" is an open question with no note explaining why`);
@@ -258,7 +327,7 @@ function renderAxis(axis, doc, register, strings) {
     ].join('\n');
   }
 
-  if (!axis.register) {
+  if (state === 'present') {
     const values = presentValues(axis.id, doc, strings);
     const note = axis.id === 'response_time'
       ? `        <p class="axis-note">${esc(strings.responseNote)}</p>`
@@ -272,22 +341,13 @@ function renderAxis(axis, doc, register, strings) {
       ...values.map((v) => row(v.label, v.value)),
       '        </dl>',
       note,
+      ...(axis.residualNotes ?? []).map((category) => renderResidualNote(category, register, strings)),
       '      </section>',
     ].filter((line) => line !== null).join('\n');
   }
 
-  const entry = register.find((e) => e.category === axis.register);
-  if (entry === undefined) {
-    throw new Error(
-      `the axis "${axis.id}" expects residual register entry "${axis.register}", which is absent; `
-      + 'the card reads the register rather than deciding the state itself, so a missing entry is '
-      + 'a stop, not something to fill in here',
-    );
-  }
-
-  const state = stateFromRegister(entry);
-  const stateLabel = state === 'feed_silent' ? strings.stateFeedSilent : strings.stateNoField;
-  const stateClass = state === 'feed_silent' ? 'state-feed-silent' : 'state-no-field';
+  const entry = registerEntryFor(axis, register);
+  const { stateLabel, stateClass } = registerTreatment(state, strings);
 
   return [
     `      <section class="axis axis-${state.replace('_', '-')}" data-axis="${esc(axis.id)}" data-state="${state}">`,
@@ -297,6 +357,39 @@ function renderAxis(axis, doc, register, strings) {
     `        <p class="axis-statement">${esc(entry.statement)}</p>`,
     `        <p class="axis-register">${esc(strings.registerLabel)}: <code>${esc(entry.category)}</code> · <code>${esc(entry.model_coverage)}</code></p>`,
     '      </section>',
+  ].join('\n');
+}
+
+/** The badge a register-backed state wears, wherever it appears. */
+function registerTreatment(state, strings) {
+  return state === 'feed_silent'
+    ? { stateLabel: strings.stateFeedSilent, stateClass: 'state-feed-silent' }
+    : { stateLabel: strings.stateNoField, stateClass: 'state-no-field' };
+}
+
+/**
+ * A register statement shown under an axis whose own state is something else.
+ *
+ * The booking axis is present — the document carries channels and notice — yet
+ * the register records a loss on it: the feed leaves the booking URL empty, so no
+ * web channel is asserted. That entry is shown here in the register's own words,
+ * with the treatment of its register state, so a reader can see both facts. The
+ * axis keeps its own state; this note carries no `data-state`, because it is not
+ * an axis.
+ *
+ * An entry the register does not carry yields no note: a feed with a booking URL
+ * produces no such entry, and there is then nothing to say.
+ */
+function renderResidualNote(category, register, strings) {
+  const entry = register.find((e) => e.category === category);
+  if (entry === undefined) return null;
+  const { stateLabel, stateClass } = registerTreatment(stateFromRegister(entry), strings);
+  return [
+    `        <div class="axis-residual" data-residual="${esc(entry.category)}">`,
+    `          <p class="state-badge ${stateClass}">${esc(stateLabel)}</p>`,
+    `          <p class="axis-statement">${esc(entry.statement)}</p>`,
+    `          <p class="axis-register">${esc(strings.registerLabel)}: <code>${esc(entry.category)}</code> · <code>${esc(entry.model_coverage)}</code></p>`,
+    '        </div>',
   ].join('\n');
 }
 
@@ -342,6 +435,7 @@ export function renderCard({ msd, residuals, strings }) {
   }
 
   const provider = msd.provider;
+  const assigned = AXES.map((axis) => ({ axis, state: axisState(axis, residuals) }));
 
   return [
     '<!DOCTYPE html>',
@@ -357,8 +451,9 @@ export function renderCard({ msd, residuals, strings }) {
     '    <header class="head">',
     `      <h1>${esc(strings.title)}</h1>`,
     `      <p class="subtitle">${esc(strings.subtitle)}</p>`,
+    renderSummary(assigned, strings),
     '',
-    // Directly under the title, because a reader who skims meets it here. It
+    // Under the title and the summary, because a reader who skims meets it here. It
     // used to sit below as a machine timestamp, which reads as an identifier
     // rather than as a date.
     '      <div class="freshness">',
@@ -397,7 +492,7 @@ export function renderCard({ msd, residuals, strings }) {
     `      <p class="note">${esc(strings.axesNote)}</p>`,
     `      <p class="note">${esc(strings.axesFraming)}</p>`,
     `      <p class="note">${esc(strings.axesSourcesLink)} <a href="${esc(strings.axesSourcesHref)}">${esc(strings.axesSourcesLinkText)}</a></p>`,
-    ...AXES.map((axis) => renderAxis(axis, msd, residuals, strings)),
+    ...assigned.map(({ axis, state }) => renderAxis(axis, state, msd, residuals, strings)),
     `      <p class="note"><span class="freshness-label">${esc(strings.daysLegendLabel)}</span> ${esc(strings.daysLegend)}</p>`,
     '    </section>',
     '',
@@ -412,6 +507,10 @@ export function renderCard({ msd, residuals, strings }) {
     `      <h2>${esc(strings.provenanceHeading)}</h2>`,
     `      <p class="note">${esc(strings.provenanceNote)}</p>`,
     '    </section>',
+    '',
+    '    <footer class="contact">',
+    `      <p class="note">${esc(strings.contact)}</p>`,
+    '    </footer>',
     '  </main>',
     '</body>',
     '</html>',

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+type: software
+title: "msd-flex-bridge"
+abstract: "A reference bridge that reads a published GTFS-Flex feed of the location-group kind, lifts it into a Mobility Service Description (MSD) document against MSD schema v0.1.0, and reports beside it what the description model cannot express and what the feed does not carry."
+authors:
+  - family-names: "Teichmüller"
+    given-names: "Thomas"
+version: "0.1.0"
+license: AGPL-3.0-only
+repository-code: "https://github.com/leala-io/msd-flex-bridge"
+references:
+  - type: software
+    title: "MSD: Mobility Service Description"
+    authors:
+      - family-names: "Teichmüller"
+        given-names: "Thomas"
+        email: "thomas@leala.io"
+    version: "0.1.2"
+    repository-code: "https://github.com/leala-io/msd"
+    doi: "10.5281/zenodo.23617023"

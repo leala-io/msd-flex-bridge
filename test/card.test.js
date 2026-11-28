@@ -9,7 +9,7 @@
  * conclusion and drew the same line; nothing here claims a rendering gate.
  *
  * What they do check is the part where a quiet mistake would be invisible
- * afterwards — above all that the three states stay three.
+ * afterwards — above all that the four states stay four.
  */
 
 import { test } from 'node:test';
@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 
 import { liftFlexToMsd } from '../src/core/lift.js';
 import { renderCard, stateFromRegister, formatDate, AXES } from '../src/core/card.js';
+import { escapeXml } from '../src/core/card-map.js';
 import { en, xx } from '../src/core/card-strings.js';
 import { buildCard } from '../scripts/build-card.mjs';
 
@@ -45,27 +46,37 @@ function treatmentOf(source, axisId) {
   };
 }
 
-/* ============ 1. three-state fidelity — the reason this file exists ======== */
+/* ============ 1. four-state fidelity — the reason this file exists ========= */
 
-test('the three states are three, in the markup and in the stylesheet', () => {
+test('all four states differ from one another in state, badge text, badge class and container class', () => {
   const present = treatmentOf(html, 'service_area');
   const feedSilent = treatmentOf(html, 'fares');
   const noField = treatmentOf(html, 'rider_eligibility');
+  const openQuestion = treatmentOf(html, 'capacity');
 
   // Every state must differ from every other on every treatment axis. The pair
   // that matters most is feedSilent against noField: one is a statement about a
   // feed, the other a statement about the model, and a reader who cannot tell
-  // them apart has been told neither.
-  const pairs = [[present, feedSilent], [present, noField], [feedSilent, noField]];
-  for (const [a, b] of pairs) {
-    assert.notEqual(a.state, b.state);
-    assert.notEqual(a.badgeLabel, b.badgeLabel);
-    assert.notEqual(a.badgeClass, b.badgeClass);
-    assert.notEqual(a.containerClass, b.containerClass);
+  // them apart has been told neither. The open question comes from comparing a
+  // norm with the schema rather than from the register, and must not borrow the
+  // look of any register-backed state.
+  const states = { present, feedSilent, noField, openQuestion };
+  const names = Object.keys(states);
+  for (let i = 0; i < names.length; i += 1) {
+    for (let j = i + 1; j < names.length; j += 1) {
+      const [a, b] = [states[names[i]], states[names[j]]];
+      const pair = `${names[i]} / ${names[j]}`;
+      assert.notEqual(a.state, b.state, `${pair}: state`);
+      assert.notEqual(a.badgeLabel, b.badgeLabel, `${pair}: badge text`);
+      assert.notEqual(a.badgeClass, b.badgeClass, `${pair}: badge class`);
+      assert.notEqual(a.containerClass, b.containerClass, `${pair}: container class`);
+    }
   }
 
+  assert.equal(present.state, 'present');
   assert.equal(feedSilent.state, 'feed_silent');
   assert.equal(noField.state, 'no_field');
+  assert.equal(openQuestion.state, 'open_question');
 });
 
 test('the stylesheet gives the two absent states different treatments, not only different names', () => {
@@ -120,6 +131,27 @@ test('the axis set is fixed in advance and is not reduced to what the feed fills
   assert.equal(absent.length, 5);
 });
 
+test('the booking axis stays present and shows the empty booking URL from the register', () => {
+  const booking = treatmentOf(html, 'booking_rules');
+  assert.equal(booking.state, 'present', 'the axis keeps its own state');
+  assert.equal(booking.badgeClass, 'state-present', 'the axis badge comes first and is the present one');
+
+  const entry = lifted.residuals.find((e) => e.category === 'web_booking_channel');
+  assert.ok(entry, 'the register carries the web booking channel entry');
+  assert.equal(entry.model_coverage, 'field_exists');
+
+  const section = html.match(/data-axis="booking_rules"[\s\S]*?<\/section>/)[0];
+  const note = section.match(/<div class="axis-residual" data-residual="web_booking_channel">([\s\S]*?)<\/div>/);
+  assert.ok(note, 'the note sits inside the booking axis');
+
+  // Same treatment as the feed-silent axes, and the register's own words.
+  assert.match(note[1], /<p class="state-badge state-feed-silent">The feed does not say<\/p>/);
+  assert.ok(note[1].includes(`<p class="axis-statement">${escapeXml(entry.statement)}</p>`),
+    'the statement is the register entry, verbatim');
+  assert.match(note[1], /<code>web_booking_channel<\/code> · <code>field_exists<\/code>/);
+  assert.ok(!/data-state=/.test(note[0]), 'the note is not an axis and carries no state');
+});
+
 test('trip purpose is an open question, distinct from the confirmed gaps', () => {
   const tripPurpose = treatmentOf(html, 'trip_purpose');
   const noField = treatmentOf(html, 'rider_eligibility');
@@ -132,7 +164,7 @@ test('trip purpose is an open question, distinct from the confirmed gaps', () =>
 });
 
 test('the state key says how many states there are, and the number is right', () => {
-  // The count drifted once already: capacity moved to a fourth treatment while
+  // The count drifted once already: capacity moved to the open-question state while
   // the heading and the closing sentence still described three. This asserts the
   // three places that have to agree, so it cannot drift again in any direction.
   const NUMBER_WORDS = {
@@ -155,6 +187,30 @@ test('the state key says how many states there are, and the number is right', ()
     `the heading says ${claimed} but the key lists ${listed}`);
   assert.equal(rendered, claimed,
     `the heading says ${claimed} but ${rendered} distinct treatments are rendered on the axes`);
+});
+
+test('the summary strip counts the axes as they are rendered, never by hand', () => {
+  const header = html.match(/<header class="head">([\s\S]*?)<\/header>/)[1];
+  const summary = header.match(/<div class="summary">([\s\S]*?)<\/div>/);
+  assert.ok(summary, 'the summary strip sits in the header');
+  assert.ok(header.indexOf('class="summary"') < header.indexOf('class="freshness"'),
+    'directly under the title, before the freshness block');
+
+  const lines = [...summary[1].matchAll(
+    /<li data-summary-state="([a-z_]+)">[\s\S]*?<span class="summary-count">(\d+)<\/span>/g,
+  )].map((m) => ({ state: m[1], count: Number(m[2]) }));
+  assert.deepEqual(lines.map((l) => l.state), ['present', 'feed_silent', 'no_field', 'open_question'],
+    'one line per state');
+
+  const sections = [...html.matchAll(/<section class="axis [^"]+" data-axis="[a-z_]+" data-state="([a-z_]+)">/g)]
+    .map((m) => m[1]);
+  assert.equal(sections.length, AXES.length);
+  assert.equal(lines.reduce((sum, l) => sum + l.count, 0), sections.length,
+    'the four counts sum to the number of axes rendered');
+  for (const { state, count } of lines) {
+    assert.equal(count, sections.filter((s) => s === state).length,
+      `the count for ${state} equals the number of axis sections carrying that state`);
+  }
 });
 
 test('the closing sentence makes the point about all four, not about two of three', () => {
@@ -183,8 +239,10 @@ test('the card names six review criteria, not seven, and says they are reviewed'
   assert.ok(!html.includes('Required by'));
 });
 
-test('the axis section links to the grounding file', () => {
-  assert.match(html, /<a href="\.\.\/docs\/card-grounding\.md">docs\/card-grounding\.md<\/a>/);
+test('the axis section links to the grounding file, rendered on GitHub', () => {
+  // Served from Pages, a raw Markdown file may download instead of display, so
+  // the link points at the rendered file. It is a hyperlink, not a request.
+  assert.match(html, /<a href="https:\/\/github\.com\/leala-io\/msd-flex-bridge\/blob\/main\/docs\/card-grounding\.md">docs\/card-grounding\.md<\/a>/);
 });
 
 test('capacity asks about rationing, and is not answered with the fleet entry', () => {
@@ -290,6 +348,11 @@ test('the opening sentence is true of every value on the card', () => {
   // The old absolute claim must be gone: it was false while an undifferentiated
   // derived value sat among the feed's own.
   assert.ok(!html.includes('Nothing is computed, completed or guessed'));
+});
+
+test('the footer carries the contact line, as text and nothing else', () => {
+  assert.match(html, /<footer class="contact">\s*<p class="note">Contact: thomas@leala\.io<\/p>\s*<\/footer>/);
+  assert.ok(!html.includes('mailto:'), 'a contact line, not a link');
 });
 
 /* ==================== 2. name fidelity — verbatim, or not at all ========== */
@@ -432,10 +495,23 @@ test('the card is self-contained: no script, no network, one stylesheet', () => 
   assert.equal((html.match(/<link /g) ?? []).length, 1);
   assert.match(html, /<link rel="stylesheet" href="card\.css">/, 'one stylesheet, by relative path');
 
-  // The only absolute URL permitted is the SVG namespace, which is an identifier
-  // and is never fetched.
-  const urls = (html.match(/https?:\/\/[^"'\s)]+/g) ?? []).filter((u) => u !== 'http://www.w3.org/2000/svg');
+  // Nothing loads from anywhere: no element carries a src, and the one link
+  // element is the local stylesheet.
+  assert.equal(html.match(/\ssrc\s*=/gi), null, 'no element loads a resource by src');
+
+  // An absolute URL is permitted in two places only: the SVG namespace, which is
+  // an identifier and is never fetched, and the href of a hyperlink, which the
+  // reader may click and the browser does not request on opening.
+  const anchors = new Set([...html.matchAll(/<a href="([^"]+)">/g)].map((m) => m[1]));
+  const urls = (html.match(/https?:\/\/[^"'\s)<]+/g) ?? [])
+    .filter((u) => u !== 'http://www.w3.org/2000/svg')
+    .filter((u) => !anchors.has(u));
   assert.deepEqual(urls, [], 'nothing is fetched at runtime — no tiles, no fonts, no analytics');
+
+  // The stylesheet fetches nothing either: no imported sheet, no font, no image.
+  const css = readFileSync(STYLESHEET, 'utf8');
+  assert.ok(!/@import/i.test(css), 'the stylesheet imports nothing');
+  assert.ok(!/url\s*\(/i.test(css), 'the stylesheet loads no resource by url()');
 });
 
 test('the service area is drawn from the document’s own coordinates', () => {

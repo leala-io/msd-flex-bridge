@@ -26,7 +26,7 @@ export const en = {
 
   documentTitle: 'Service description card',
   title: 'Service description card',
-  subtitle: 'What a description layer carries, and what a discovery format cannot.',
+  subtitle: 'What this feed says, what it leaves unsaid, and what the description model has no field for.',
 
   intro:
     'Every value below is read from a description document lifted out of a published, openly '
@@ -35,13 +35,20 @@ export const en = {
     + 'is computed, completed or guessed. The axes that stay empty are the point of this card, not '
     + 'a shortfall in it.',
 
+  summaryAxis: 'axis',
+  summaryAxes: 'axes',
+  summaryNote:
+    'The empty axes are the point: each one says whether this feed is silent, the description '
+    + 'model has no field, or a norm comparison left the question open.',
+
   /** Month names, so a date can be written unambiguously without a locale API. */
   monthNames: [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
   ],
 
-  /* --- the three states, and the qualifier that is not a fourth state ----- */
+  /* --- the four states: three from the document and the register, one from
+         comparing a norm with the schema ------------------------------------ */
 
   stateHeading: 'How to read the four states',
   stateNote:
@@ -113,7 +120,7 @@ export const en = {
     + 'would need.',
   axesSourcesLink: 'The three sources, what each one is, and which axes each supports:',
   axesSourcesLinkText: 'docs/card-grounding.md',
-  axesSourcesHref: '../docs/card-grounding.md',
+  axesSourcesHref: 'https://github.com/leala-io/msd-flex-bridge/blob/main/docs/card-grounding.md',
   axisColumn: 'Axis',
   sourceColumn: 'Grounded in',
   stateColumn: 'State',
@@ -135,10 +142,12 @@ export const en = {
   provenanceHeading: 'Where this comes from',
   provenanceNote:
     'The document is lifted from the published feed by this repository’s bridge; the residual '
-    + 'register is produced in the same run and records what neither the feed nor the model could '
-    + 'carry. The card reads those two and nothing else. In particular it does not read the '
+    + 'register is produced in the same run and records what the feed does not carry and what the model has no field '
+    + 'for. The card reads those two and nothing else. In particular it does not read the '
     + 'diagnostics, which record what the source said and what the lift decided — those are not '
     + 'a description of the service and are never shown here as one.',
+
+  contact: 'Contact: thomas@leala.io',
 
   registerLabel: 'Residual register entry',
   valueUnavailable: '—',

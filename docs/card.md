@@ -15,8 +15,9 @@ render produces.
 ## What it is for
 
 **Evidence, not illustration.** The card shows a fixed set of description axes, filled from a real,
-openly licensed feed published by someone else — and the axes that stay empty because a discovery
-format does not carry them.
+openly licensed feed published by someone else — and the axes that stay empty, because this feed
+does not say, because the description model has no field, or because a norm comparison left the
+question open.
 
 **The axes are grounded, not asserted.** [`card-grounding.md`](card-grounding.md) names all three
 sources with title, publisher, URL or DOI and retrieval date, and says which axes each supports. It
@@ -31,15 +32,20 @@ carried as open questions.
 advance and is deliberately *not* reduced to what this feed happens to fill; a card showing only
 the filled axes would invert the argument it exists to make.
 
-## The three states, and why they are never merged
+## The four states, and why they are never merged
 
 | State | Meaning | What it is a statement about |
 |---|---|---|
 | **Present** | The feed carries it, the document carries it. | This feed and this service. |
 | **The feed does not say** | The description model *has* the field. This publisher's feed leaves it empty. | One feed. |
 | **The model has no field** | Nothing could carry it, whatever the feed said. | The model — and it runs against this project's own argument. |
+| **Open question** | Named by the norm, absent from the feed, and with no key in the model for the parameter a review would need. | A comparison of a norm with the schema, not a build. |
 
-A card that renders the last two alike has silently normalised away the entire point, and the
+The card shows four states. Three of them — present, the feed does not say, the model has no field
+— come from the document and the residual register; the fourth, open question, comes from
+comparing a norm with the schema and is deliberately kept out of the register.
+
+A card that renders the two absent states alike has silently normalised away the entire point, and the
 mistake would be as invisible afterwards as conflating "empty" with "absent" would have been in
 the roundtrip diff. They differ in colour, in border style and in border width, so the distinction
 survives greyscale printing and a reader who does not see colour.
@@ -51,7 +57,7 @@ noticing. `field_exists` means the model could hold it; `documented_candidate` a
 `undocumented_gap` both mean it has no field today. A coverage value the card has no treatment for
 stops the build rather than falling into an existing state.
 
-**Two axes get a fourth treatment, which is not a fourth state.** Capacity and trip purpose are
+**The fourth state does not come from the register.** Capacity and trip purpose are
 shown as **open questions**. In both, the norm names the axis, the feed is silent, and the model has
 no key for the parameter a review would need — but that was reached by comparing a norm with a
 schema, not by a lift that needed a field and found none. Both are deliberately absent from the
@@ -116,10 +122,10 @@ aids so they are not read as something the feed states.
 
 Machine-checkable, in `test/card.test.js`:
 
-1. **Three-state fidelity** — the three states differ in state name, badge text, badge class and
-   container class, and the stylesheet gives the two absent states different declarations that
-   differ by more than colour. Collapsing them fails the test; this was verified by making the
-   collapse and watching it fail.
+1. **Four-state fidelity** — the four states differ from one another in state name, badge text,
+   badge class and container class, and the stylesheet gives the two register-backed absent states
+   different declarations that differ by more than colour. Collapsing any of them fails the test;
+   this was verified by making the collapse and watching it fail.
 2. **Name fidelity** — every stop name appears byte-identically, the nine ideographic-space names
    and the full-width Latin names included, with no collapsed whitespace and no NFKC rewriting; no
    translated value appears anywhere.
@@ -144,9 +150,9 @@ them is a finding, not a nuisance.
 1. **Does the card open from the file system?** Open `card/index.html` directly — by double-click
    or `file://`, not through a server. The styling must apply and nothing may fail to load. If the
    browser's network panel shows a single request beyond the two local files, that is a defect.
-2. **Are the three states distinguishable to someone who has not read this document?** Look at the
+2. **Are the four states distinguishable to someone who has not read this document?** Look at the
    axes without reading the key first. "The feed does not say" and "the model has no field" must
-   read as two different claims. Then check it in greyscale — print preview in black and white, or
+   read as two different claims, and "open question" must not read as either of them. Then check it in greyscale — print preview in black and white, or
    a greyscale filter — because colour alone is not a distinction.
 3. **Do the names render as themselves?** The stop names, the operator name and the service name
    must appear as text, not as boxes, question marks or replacement characters. Hover a point on
