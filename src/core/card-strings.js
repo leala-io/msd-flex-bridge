@@ -114,7 +114,7 @@ export const en = {
     + 'would need.',
   axesSourcesLink: 'The three sources, what each one is, and which axes each supports:',
   axesSourcesLinkText: 'docs/card-grounding.md',
-  axesSourcesHref: '../docs/card-grounding.md',
+  axesSourcesHref: 'https://github.com/leala-io/msd-flex-bridge/blob/main/docs/card-grounding.md',
   axisColumn: 'Axis',
   sourceColumn: 'Grounded in',
   stateColumn: 'State',

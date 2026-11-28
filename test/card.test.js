@@ -193,8 +193,10 @@ test('the card names six review criteria, not seven, and says they are reviewed'
   assert.ok(!html.includes('Required by'));
 });
 
-test('the axis section links to the grounding file', () => {
-  assert.match(html, /<a href="\.\.\/docs\/card-grounding\.md">docs\/card-grounding\.md<\/a>/);
+test('the axis section links to the grounding file, rendered on GitHub', () => {
+  // Served from Pages, a raw Markdown file may download instead of display, so
+  // the link points at the rendered file. It is a hyperlink, not a request.
+  assert.match(html, /<a href="https:\/\/github\.com\/leala-io\/msd-flex-bridge\/blob\/main\/docs\/card-grounding\.md">docs\/card-grounding\.md<\/a>/);
 });
 
 test('capacity asks about rationing, and is not answered with the fleet entry', () => {
@@ -447,10 +449,23 @@ test('the card is self-contained: no script, no network, one stylesheet', () => 
   assert.equal((html.match(/<link /g) ?? []).length, 1);
   assert.match(html, /<link rel="stylesheet" href="card\.css">/, 'one stylesheet, by relative path');
 
-  // The only absolute URL permitted is the SVG namespace, which is an identifier
-  // and is never fetched.
-  const urls = (html.match(/https?:\/\/[^"'\s)]+/g) ?? []).filter((u) => u !== 'http://www.w3.org/2000/svg');
+  // Nothing loads from anywhere: no element carries a src, and the one link
+  // element is the local stylesheet.
+  assert.equal(html.match(/\ssrc\s*=/gi), null, 'no element loads a resource by src');
+
+  // An absolute URL is permitted in two places only: the SVG namespace, which is
+  // an identifier and is never fetched, and the href of a hyperlink, which the
+  // reader may click and the browser does not request on opening.
+  const anchors = new Set([...html.matchAll(/<a href="([^"]+)">/g)].map((m) => m[1]));
+  const urls = (html.match(/https?:\/\/[^"'\s)<]+/g) ?? [])
+    .filter((u) => u !== 'http://www.w3.org/2000/svg')
+    .filter((u) => !anchors.has(u));
   assert.deepEqual(urls, [], 'nothing is fetched at runtime — no tiles, no fonts, no analytics');
+
+  // The stylesheet fetches nothing either: no imported sheet, no font, no image.
+  const css = readFileSync(STYLESHEET, 'utf8');
+  assert.ok(!/@import/i.test(css), 'the stylesheet imports nothing');
+  assert.ok(!/url\s*\(/i.test(css), 'the stylesheet loads no resource by url()');
 });
 
 test('the service area is drawn from the document’s own coordinates', () => {
