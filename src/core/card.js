@@ -13,15 +13,21 @@
  *
  * ── THE DISTINCTION THIS FILE EXISTS TO PROTECT ─────────────────────────────
  *
- * Three states, three treatments, never merged:
+ * Four states, four treatments, never merged:
  *
- *   present      the feed carries it, the document carries it
- *   feed_silent  the model HAS the field; this feed leaves it empty
- *                — a statement about one feed
- *   no_field     nothing could carry it, whatever the feed said
- *                — a statement about the model, against our own argument
+ *   present        the feed carries it, the document carries it
+ *   feed_silent    the model HAS the field; this feed leaves it empty
+ *                  — a statement about one feed
+ *   no_field       nothing could carry it, whatever the feed said
+ *                  — a statement about the model, against our own argument
+ *   open_question  named by the norm, silent in the feed, no key in the model
+ *                  — reached by comparing a norm with the schema, not by a build
  *
- * Rendering the last two alike would normalise away the whole point, and it
+ * Three of them (present, feed_silent, no_field) come from the document and the
+ * residual register; the fourth comes from comparing a norm with the schema and
+ * is deliberately kept out of the register.
+ *
+ * Rendering feed_silent and no_field alike would normalise away the whole point, and it
  * would be as invisible afterwards as conflating "empty" with "absent" would
  * have been in the roundtrip diff. `test/card.test.js` fails if they converge.
  *
@@ -47,7 +53,8 @@ import { renderMap, escapeXml } from './card-map.js';
 /* --------------------------------------------------- register → card state */
 
 /**
- * The register's own vocabulary, mapped to the card's three states.
+ * The register's own vocabulary, mapped to the two absent states the register
+ * decides (feed_silent, no_field).
  *
  * `field_exists` is the only value that means "the model could hold this". The
  * other two both mean the model has no field today; whether a candidate has been

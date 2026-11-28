@@ -5,7 +5,7 @@
  * from the file system with no network access, so every rule here is local and
  * the type stack is whatever the reader already has.
  *
- * The one rule that is not decoration: the three states must not look alike.
+ * The one rule that is not decoration: the four states must not look alike.
  * "The feed does not say" and "the model has no field" are different statements,
  * and a reader who cannot tell them apart at a glance has been told neither. They
  * differ in colour, in border and in the shape of the badge, so the distinction
@@ -109,7 +109,7 @@ section { margin-bottom: 2.25rem; }
 .pair dt { color: var(--ink-soft); font-size: .875rem; }
 .pair dd { margin: 0; }
 
-/* --- the three states, plus the open question ----------------------------- */
+/* --- the four states ------------------------------------------------------ */
 
 .state-key { background: var(--panel); border: 1px solid var(--rule); padding: 1.25rem; }
 .key-item { display: grid; grid-template-columns: 13rem 1fr; gap: 1rem; align-items: start; margin-bottom: .6rem; }

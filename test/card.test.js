@@ -9,7 +9,7 @@
  * conclusion and drew the same line; nothing here claims a rendering gate.
  *
  * What they do check is the part where a quiet mistake would be invisible
- * afterwards — above all that the three states stay three.
+ * afterwards — above all that the four states stay four.
  */
 
 import { test } from 'node:test';
@@ -45,27 +45,37 @@ function treatmentOf(source, axisId) {
   };
 }
 
-/* ============ 1. three-state fidelity — the reason this file exists ======== */
+/* ============ 1. four-state fidelity — the reason this file exists ========= */
 
-test('the three states are three, in the markup and in the stylesheet', () => {
+test('all four states differ from one another in state, badge text, badge class and container class', () => {
   const present = treatmentOf(html, 'service_area');
   const feedSilent = treatmentOf(html, 'fares');
   const noField = treatmentOf(html, 'rider_eligibility');
+  const openQuestion = treatmentOf(html, 'capacity');
 
   // Every state must differ from every other on every treatment axis. The pair
   // that matters most is feedSilent against noField: one is a statement about a
   // feed, the other a statement about the model, and a reader who cannot tell
-  // them apart has been told neither.
-  const pairs = [[present, feedSilent], [present, noField], [feedSilent, noField]];
-  for (const [a, b] of pairs) {
-    assert.notEqual(a.state, b.state);
-    assert.notEqual(a.badgeLabel, b.badgeLabel);
-    assert.notEqual(a.badgeClass, b.badgeClass);
-    assert.notEqual(a.containerClass, b.containerClass);
+  // them apart has been told neither. The open question comes from comparing a
+  // norm with the schema rather than from the register, and must not borrow the
+  // look of any register-backed state.
+  const states = { present, feedSilent, noField, openQuestion };
+  const names = Object.keys(states);
+  for (let i = 0; i < names.length; i += 1) {
+    for (let j = i + 1; j < names.length; j += 1) {
+      const [a, b] = [states[names[i]], states[names[j]]];
+      const pair = `${names[i]} / ${names[j]}`;
+      assert.notEqual(a.state, b.state, `${pair}: state`);
+      assert.notEqual(a.badgeLabel, b.badgeLabel, `${pair}: badge text`);
+      assert.notEqual(a.badgeClass, b.badgeClass, `${pair}: badge class`);
+      assert.notEqual(a.containerClass, b.containerClass, `${pair}: container class`);
+    }
   }
 
+  assert.equal(present.state, 'present');
   assert.equal(feedSilent.state, 'feed_silent');
   assert.equal(noField.state, 'no_field');
+  assert.equal(openQuestion.state, 'open_question');
 });
 
 test('the stylesheet gives the two absent states different treatments, not only different names', () => {
@@ -132,7 +142,7 @@ test('trip purpose is an open question, distinct from the confirmed gaps', () =>
 });
 
 test('the state key says how many states there are, and the number is right', () => {
-  // The count drifted once already: capacity moved to a fourth treatment while
+  // The count drifted once already: capacity moved to the open-question state while
   // the heading and the closing sentence still described three. This asserts the
   // three places that have to agree, so it cannot drift again in any direction.
   const NUMBER_WORDS = {

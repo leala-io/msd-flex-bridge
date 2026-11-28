@@ -41,7 +41,8 @@ export const en = {
     'July', 'August', 'September', 'October', 'November', 'December',
   ],
 
-  /* --- the three states, and the qualifier that is not a fourth state ----- */
+  /* --- the four states: three from the document and the register, one from
+         comparing a norm with the schema ------------------------------------ */
 
   stateHeading: 'How to read the four states',
   stateNote:
