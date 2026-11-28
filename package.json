@@ -1,7 +1,7 @@
 {
   "name": "msd-flex-bridge",
   "version": "0.1.0",
-  "description": "Reads a published GTFS-Flex feed of the location-group kind, lifts it into an MSD file, and reports what the source format structurally cannot express.",
+  "description": "Reads a published GTFS-Flex feed of the location-group kind, lifts it into an MSD file, and reports what the description model cannot express and what the feed does not carry.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
