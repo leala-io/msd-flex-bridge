@@ -142,8 +142,8 @@ export const en = {
   provenanceHeading: 'Where this comes from',
   provenanceNote:
     'The document is lifted from the published feed by this repository’s bridge; the residual '
-    + 'register is produced in the same run and records what neither the feed nor the model could '
-    + 'carry. The card reads those two and nothing else. In particular it does not read the '
+    + 'register is produced in the same run and records what the feed does not carry and what the model has no field '
+    + 'for. The card reads those two and nothing else. In particular it does not read the '
     + 'diagnostics, which record what the source said and what the lift decided — those are not '
     + 'a description of the service and are never shown here as one.',
 
