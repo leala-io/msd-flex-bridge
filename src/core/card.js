@@ -2,8 +2,9 @@
  * card.js — the service card (P3/K)
  *
  * Evidence, not illustration. The card shows a fixed set of description axes,
- * filled from a real published feed — and the axes that stay empty because a
- * discovery format does not carry them. The axis set is decided in advance and
+ * filled from a real published feed — and the axes that stay empty, because this
+ * feed does not say, because the description model has no field, or because a
+ * norm comparison left the question open. The axis set is decided in advance and
  * is **not** reduced to what this feed happens to fill: the empty axes carry the
  * argument.
  *
@@ -412,6 +413,10 @@ export function renderCard({ msd, residuals, strings }) {
     `      <h2>${esc(strings.provenanceHeading)}</h2>`,
     `      <p class="note">${esc(strings.provenanceNote)}</p>`,
     '    </section>',
+    '',
+    '    <footer class="contact">',
+    `      <p class="note">${esc(strings.contact)}</p>`,
+    '    </footer>',
     '  </main>',
     '</body>',
     '</html>',

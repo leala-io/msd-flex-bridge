@@ -15,8 +15,9 @@ render produces.
 ## What it is for
 
 **Evidence, not illustration.** The card shows a fixed set of description axes, filled from a real,
-openly licensed feed published by someone else — and the axes that stay empty because a discovery
-format does not carry them.
+openly licensed feed published by someone else — and the axes that stay empty, because this feed
+does not say, because the description model has no field, or because a norm comparison left the
+question open.
 
 **The axes are grounded, not asserted.** [`card-grounding.md`](card-grounding.md) names all three
 sources with title, publisher, URL or DOI and retrieval date, and says which axes each supports. It

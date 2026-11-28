@@ -26,7 +26,7 @@ export const en = {
 
   documentTitle: 'Service description card',
   title: 'Service description card',
-  subtitle: 'What a description layer carries, and what a discovery format cannot.',
+  subtitle: 'What this feed says, what it leaves unsaid, and what the description model has no field for.',
 
   intro:
     'Every value below is read from a description document lifted out of a published, openly '
@@ -139,6 +139,8 @@ export const en = {
     + 'carry. The card reads those two and nothing else. In particular it does not read the '
     + 'diagnostics, which record what the source said and what the lift decided — those are not '
     + 'a description of the service and are never shown here as one.',
+
+  contact: 'Contact: thomas@leala.io',
 
   registerLabel: 'Residual register entry',
   valueUnavailable: '—',

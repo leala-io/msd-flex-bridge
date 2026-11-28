@@ -292,6 +292,11 @@ test('the opening sentence is true of every value on the card', () => {
   assert.ok(!html.includes('Nothing is computed, completed or guessed'));
 });
 
+test('the footer carries the contact line, as text and nothing else', () => {
+  assert.match(html, /<footer class="contact">\s*<p class="note">Contact: thomas@leala\.io<\/p>\s*<\/footer>/);
+  assert.ok(!html.includes('mailto:'), 'a contact line, not a link');
+});
+
 /* ==================== 2. name fidelity — verbatim, or not at all ========== */
 
 test('every stop name appears byte-identically, ideographic spaces included', () => {
