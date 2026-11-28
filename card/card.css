@@ -150,6 +150,10 @@ section { margin-bottom: 2.25rem; }
 .axis-register { margin: .6rem 0 0; font-size: .8rem; color: var(--ink-soft); }
 .axis-register code { font-size: .8rem; background: var(--page); padding: .05rem .3rem; border: 1px solid var(--rule); }
 
+/* A register statement under an axis whose own state differs: set apart from the
+   axis values, wearing the badge of its own register state. */
+.axis-residual { margin: .85rem 0 0; padding-top: .75rem; border-top: 1px solid var(--rule); }
+
 /* --- the map: points only, no backdrop ------------------------------------ */
 
 .map { max-width: 100%; height: auto; display: block; background: var(--panel); }

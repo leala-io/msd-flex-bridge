@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 
 import { liftFlexToMsd } from '../src/core/lift.js';
 import { renderCard, stateFromRegister, formatDate, AXES } from '../src/core/card.js';
+import { escapeXml } from '../src/core/card-map.js';
 import { en, xx } from '../src/core/card-strings.js';
 import { buildCard } from '../scripts/build-card.mjs';
 
@@ -128,6 +129,27 @@ test('the axis set is fixed in advance and is not reduced to what the feed fills
   // Five of the nine carry no value at all. That is the argument, not a failure.
   const absent = AXES.filter((a) => a.register || a.openQuestion);
   assert.equal(absent.length, 5);
+});
+
+test('the booking axis stays present and shows the empty booking URL from the register', () => {
+  const booking = treatmentOf(html, 'booking_rules');
+  assert.equal(booking.state, 'present', 'the axis keeps its own state');
+  assert.equal(booking.badgeClass, 'state-present', 'the axis badge comes first and is the present one');
+
+  const entry = lifted.residuals.find((e) => e.category === 'web_booking_channel');
+  assert.ok(entry, 'the register carries the web booking channel entry');
+  assert.equal(entry.model_coverage, 'field_exists');
+
+  const section = html.match(/data-axis="booking_rules"[\s\S]*?<\/section>/)[0];
+  const note = section.match(/<div class="axis-residual" data-residual="web_booking_channel">([\s\S]*?)<\/div>/);
+  assert.ok(note, 'the note sits inside the booking axis');
+
+  // Same treatment as the feed-silent axes, and the register's own words.
+  assert.match(note[1], /<p class="state-badge state-feed-silent">The feed does not say<\/p>/);
+  assert.ok(note[1].includes(`<p class="axis-statement">${escapeXml(entry.statement)}</p>`),
+    'the statement is the register entry, verbatim');
+  assert.match(note[1], /<code>web_booking_channel<\/code> · <code>field_exists<\/code>/);
+  assert.ok(!/data-state=/.test(note[0]), 'the note is not an axis and carries no state');
 });
 
 test('trip purpose is an open question, distinct from the confirmed gaps', () => {

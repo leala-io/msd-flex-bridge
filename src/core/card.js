@@ -107,7 +107,7 @@ export function stateFromRegister(entry) {
 const AXES = [
   { id: 'service_area', groundedIn: 'reviewed under the norm’s service-area criterion · in the passenger-guide template' },
   { id: 'operating_hours', groundedIn: 'reviewed under the norm’s hours-and-days-of-service criterion · in the passenger-guide template' },
-  { id: 'booking_rules', groundedIn: 'part of the norm’s response-time criterion, which covers reservation handling · in the passenger-guide template' },
+  { id: 'booking_rules', groundedIn: 'part of the norm’s response-time criterion, which covers reservation handling · in the passenger-guide template', residualNotes: ['web_booking_channel'] },
   { id: 'response_time', groundedIn: 'reviewed under the norm’s response-time criterion' },
   { id: 'fares', groundedIn: 'reviewed under the norm’s fares criterion · in the passenger-guide template', register: 'fares' },
   { id: 'capacity', groundedIn: 'reviewed under the norm’s capacity-constraints criterion, which forbids rationing rather than asking for a fleet description', openQuestion: 'capacity' },
@@ -280,6 +280,7 @@ function renderAxis(axis, doc, register, strings) {
       ...values.map((v) => row(v.label, v.value)),
       '        </dl>',
       note,
+      ...(axis.residualNotes ?? []).map((category) => renderResidualNote(category, register, strings)),
       '      </section>',
     ].filter((line) => line !== null).join('\n');
   }
@@ -294,8 +295,7 @@ function renderAxis(axis, doc, register, strings) {
   }
 
   const state = stateFromRegister(entry);
-  const stateLabel = state === 'feed_silent' ? strings.stateFeedSilent : strings.stateNoField;
-  const stateClass = state === 'feed_silent' ? 'state-feed-silent' : 'state-no-field';
+  const { stateLabel, stateClass } = registerTreatment(state, strings);
 
   return [
     `      <section class="axis axis-${state.replace('_', '-')}" data-axis="${esc(axis.id)}" data-state="${state}">`,
@@ -305,6 +305,39 @@ function renderAxis(axis, doc, register, strings) {
     `        <p class="axis-statement">${esc(entry.statement)}</p>`,
     `        <p class="axis-register">${esc(strings.registerLabel)}: <code>${esc(entry.category)}</code> · <code>${esc(entry.model_coverage)}</code></p>`,
     '      </section>',
+  ].join('\n');
+}
+
+/** The badge a register-backed state wears, wherever it appears. */
+function registerTreatment(state, strings) {
+  return state === 'feed_silent'
+    ? { stateLabel: strings.stateFeedSilent, stateClass: 'state-feed-silent' }
+    : { stateLabel: strings.stateNoField, stateClass: 'state-no-field' };
+}
+
+/**
+ * A register statement shown under an axis whose own state is something else.
+ *
+ * The booking axis is present — the document carries channels and notice — yet
+ * the register records a loss on it: the feed leaves the booking URL empty, so no
+ * web channel is asserted. That entry is shown here in the register's own words,
+ * with the treatment of its register state, so a reader can see both facts. The
+ * axis keeps its own state; this note carries no `data-state`, because it is not
+ * an axis.
+ *
+ * An entry the register does not carry yields no note: a feed with a booking URL
+ * produces no such entry, and there is then nothing to say.
+ */
+function renderResidualNote(category, register, strings) {
+  const entry = register.find((e) => e.category === category);
+  if (entry === undefined) return null;
+  const { stateLabel, stateClass } = registerTreatment(stateFromRegister(entry), strings);
+  return [
+    `        <div class="axis-residual" data-residual="${esc(entry.category)}">`,
+    `          <p class="state-badge ${stateClass}">${esc(stateLabel)}</p>`,
+    `          <p class="axis-statement">${esc(entry.statement)}</p>`,
+    `          <p class="axis-register">${esc(strings.registerLabel)}: <code>${esc(entry.category)}</code> · <code>${esc(entry.model_coverage)}</code></p>`,
+    '        </div>',
   ].join('\n');
 }
 

@@ -94,6 +94,11 @@
         <div class="pair"><dt>Booking channels</dt><dd>phone</dd></div>
         <div class="pair"><dt>Minimum advance notice, in minutes</dt><dd>30</dd></div>
         </dl>
+        <div class="axis-residual" data-residual="web_booking_channel">
+          <p class="state-badge state-feed-silent">The feed does not say</p>
+          <p class="axis-statement">MSD can express a web booking channel: &quot;web&quot; is a value of the booking_channel code list. This feed leaves booking_url empty, so no web channel is asserted — the channel list is built from what is structurally present and never inferred from the booking message, which may describe a portal the feed does not name.</p>
+          <p class="axis-register">Residual register entry: <code>web_booking_channel</code> · <code>field_exists</code></p>
+        </div>
       </section>
       <section class="axis axis-present" data-axis="response_time" data-state="present">
         <h3>Response time</h3>
