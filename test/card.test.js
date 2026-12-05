@@ -20,7 +20,7 @@ import { liftFlexToMsd } from '../src/core/lift.js';
 import { renderCard, stateFromRegister, formatDate, AXES } from '../src/core/card.js';
 import { escapeXml } from '../src/core/card-map.js';
 import { en, xx } from '../src/core/card-strings.js';
-import { buildCard } from '../scripts/build-card.mjs';
+import { buildCard, CREDIT } from '../scripts/build-card.mjs';
 
 const FIXTURE = 'test/fixtures/mizuho/Mizuho_Area-20260202.zip';
 const CARD = 'card/index.html';
@@ -539,4 +539,60 @@ test('the interface strings are in one file, with the second language left empty
   assert.equal(Object.keys(xx).length, 0, 'the second slot stays empty until a review window opens');
   assert.equal(en.lang, 'en');
   assert.ok(Object.keys(en).length > 30, 'the strings really do all live here');
+});
+
+/* ================================ 6. credit ================================ */
+
+const LICENCE_URL = 'https://creativecommons.org/licenses/by/4.0/deed.en';
+const creditParagraph = `      <p class="note credit">${en.creditLead} ${CREDIT.provider}, ${CREDIT.name}, `
+  + `${en.creditLicence} (<a href="${LICENCE_URL}">${LICENCE_URL}</a>)</p>`;
+const credited = renderCard({
+  msd: lifted.msd, residuals: lifted.residuals, strings: en, credit: CREDIT,
+});
+
+test('the card credits the bundled feed in the form its catalogue asks for', () => {
+  assert.ok(credited.includes(creditParagraph), 'provider, name of the content, licence with its address');
+  assert.equal(CREDIT.licenceUrl, LICENCE_URL);
+  // The provider is named as the document names it, so the credit brings no second spelling.
+  assert.equal(CREDIT.provider, lifted.msd.provider.name);
+});
+
+test('the credit adds one paragraph and changes nothing else on the card', () => {
+  // Every other assertion in this file is made on the card without the credit.
+  // Taking the paragraph out again must give that card back, byte for byte.
+  assert.equal(credited.replace(`${creditParagraph}\n`, ''), html);
+});
+
+test('the credit carries no translated value, and its one overlap with the diagnostics is the dataset title', () => {
+  const documentText = JSON.stringify(lifted.msd);
+
+  const translated = JSON.stringify(lifted.diagnostics.translations ?? {}).match(/"[^"]{4,}"/g) ?? [];
+  for (const quoted of translated) {
+    const value = quoted.slice(1, -1);
+    if (documentText.includes(value)) continue;
+    assert.ok(!creditParagraph.includes(value), `the translated value "${value}" must not appear in the credit`);
+  }
+
+  const leaves = [];
+  const walk = (node) => {
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (node && typeof node === 'object') { Object.values(node).forEach(walk); return; }
+    if (typeof node === 'string') leaves.push(node);
+  };
+  walk(lifted.diagnostics);
+
+  const overlaps = [...new Set(leaves)]
+    .filter((v) => v.length >= 5)
+    .filter((v) => !documentText.includes(v))
+    .filter((v) => creditParagraph.includes(v));
+
+  // The catalogue's dataset title begins with the characters of the feed's short
+  // route name, which the document has no field for. The credit quotes the title
+  // as the name of the dataset. That is the one known overlap; any other is a leak.
+  assert.deepEqual(overlaps, [lifted.diagnostics.source.routes[0].route_short_name]);
+  assert.ok(CREDIT.name.startsWith(overlaps[0]));
+});
+
+test('the committed card carries the credit', () => {
+  assert.ok(readFileSync(CARD, 'utf8').includes(creditParagraph));
 });

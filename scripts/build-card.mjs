@@ -23,6 +23,18 @@ import { renderCard } from '../src/core/card.js';
 import { en } from '../src/core/card-strings.js';
 
 const FIXTURE = 'test/fixtures/mizuho/Mizuho_Area-20260202.zip';
+
+/**
+ * Credit for the bundled feed, in the form its catalogue asks for. Provider and
+ * dataset name are copied from the catalogue page recorded in
+ * test/fixtures/mizuho/ATTRIBUTION.md. This is fixed text about the fixture; the
+ * document carries the provider name and has no field for the other two.
+ */
+export const CREDIT = Object.freeze({
+  provider: '瑞穂町',
+  name: '瑞穂町デマンド交通「チョイソコみずほまち」',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/deed.en',
+});
 const outDir = process.argv[2] ?? 'card';
 
 /** The card as a function of bytes alone, so the test can call it too. */
@@ -33,7 +45,7 @@ export async function buildCard(bytes) {
   }
   // The diagnostics are deliberately not passed on: they record what the source
   // said and what the lift decided, which is not a description of the service.
-  return renderCard({ msd, residuals, strings: en });
+  return renderCard({ msd, residuals, strings: en, credit: CREDIT });
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
