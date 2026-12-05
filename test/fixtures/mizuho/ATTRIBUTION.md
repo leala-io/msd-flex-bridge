@@ -25,3 +25,7 @@ same file name: sha256 `a1e036a08e44bbc5f5bee96284ac8d3121e6df0b5d0510a90dcd8704
 `feed_version` `20261001`, feed validity 2024-10-01 to 2027-03-31. The catalogue lists the
 republished resource under CC BY 4.0. The archive in this directory is the version of 2026-02-15
 and is not updated. A file name does not identify a version — the `feed_version` and the hash do.
+
+Catalogue page: <https://ckan.odpt.org/dataset/mizuho_town_mizuho_area> (dataset "Mizuho Town Demand Responsive Transport", organisation Mizuho Town). The archive was retrieved from this page. The page now offers a later version of the feed under the same file name. The bundled archive is the version retrieved on 2026-07-16.
+
+Credit, in the form the catalogue asks for: This repository uses the following copyrighted material with modifications. Mizuho Town, Mizuho Town Demand Responsive Transport, Creative Commons License Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/deed.en). The archive itself is bundled without modification.

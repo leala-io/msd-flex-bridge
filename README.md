@@ -71,11 +71,16 @@ not say, the model has no field, and open question — and the axes that stay em
 "the feed does not say" and "the model has no field" are different claims, one about a single
 publisher's feed and one about the description model, and the card never shows them alike. It
 opens from the file system and makes no network request.
+It is also published at <https://leala-io.github.io/msd-flex-bridge/card/>.
 
 [`docs/roundtrip.md`](docs/roundtrip.md) takes the lifted document back out into the source
 format and compares it against the original feed, file by file and field by field, with every
 difference classified. The normalisation decisions were fixed in writing before the comparison
 was written, and the file records what each of them could hide.
+
+[`docs/coverage.md`](docs/coverage.md) reports one run of the bridge, unchanged, over fifteen
+published GTFS-Flex feeds: which it accepts, which it refuses and why, what the round trip and
+the canonical GTFS validator report, and where the bridge stops.
 
 ## Status
 
