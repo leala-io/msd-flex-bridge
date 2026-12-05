@@ -147,6 +147,9 @@ export const en = {
     + 'diagnostics, which record what the source said and what the lift decided — those are not '
     + 'a description of the service and are never shown here as one.',
 
+  creditLead: 'This page uses the following copyrighted material with modifications.',
+  creditLicence: 'Creative Commons License Attribution 4.0 International',
+
   contact: 'Contact: thomas@leala.io',
 
   registerLabel: 'Residual register entry',

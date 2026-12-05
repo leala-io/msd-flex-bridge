@@ -409,15 +409,28 @@ function renderStateKey(strings) {
 }
 
 /**
+ * The credit for the source feed, in the form its catalogue asks for:
+ * provider, name of the content, licence with its address.
+ */
+function renderCredit(credit, strings) {
+  const url = esc(credit.licenceUrl);
+  return `      <p class="note credit">${esc(strings.creditLead)} ${esc(credit.provider)}, `
+    + `${esc(credit.name)}, ${esc(strings.creditLicence)} (<a href="${url}">${url}</a>)</p>`;
+}
+
+/**
  * Render the card.
  *
- * @param {{msd: object, residuals: Array<object>, strings: object}} input
+ * @param {{msd: object, residuals: Array<object>, strings: object,
+ *          credit?: {provider: string, name: string, licenceUrl: string}}} input
  *        `msd` is the lifted document, `residuals` the register produced beside
- *        it. The diagnostics are deliberately not a parameter.
+ *        it. The diagnostics are deliberately not a parameter. `credit` is
+ *        optional: the attribution of the source feed as its catalogue states
+ *        it, fixed text supplied by the caller.
  * @returns {string} a complete HTML document, self-contained apart from one
  *        stylesheet loaded by relative path
  */
-export function renderCard({ msd, residuals, strings }) {
+export function renderCard({ msd, residuals, strings, credit }) {
   if (!msd || !Array.isArray(residuals) || !strings) {
     throw new TypeError('renderCard requires the document, the residual register and the strings');
   }
@@ -506,6 +519,7 @@ export function renderCard({ msd, residuals, strings }) {
     '    <section class="provenance">',
     `      <h2>${esc(strings.provenanceHeading)}</h2>`,
     `      <p class="note">${esc(strings.provenanceNote)}</p>`,
+    ...(credit ? [renderCredit(credit, strings)] : []),
     '    </section>',
     '',
     '    <footer class="contact">',

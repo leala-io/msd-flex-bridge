@@ -81,6 +81,12 @@ are diagnostics.
 Names are carried byte-for-byte, ideographic spaces and full-width Latin characters included. No
 normalisation, no whitespace collapsing, no case folding, no substitution.
 
+One paragraph on the card is fixed text: the credit for the bundled feed, in the form its catalogue
+asks for. The build script supplies it. The provider name is the one the document carries, and the
+dataset name appears as the catalogue page states it. That name begins with the characters of the
+feed's short route name, which the document has no field for; the tests pin this as the one overlap
+between the credit and the diagnostics.
+
 ### The one value the feed does not state
 
 `provider.country` is in the document, but the feed never says it: the lift derives it from the
@@ -136,6 +142,9 @@ Machine-checkable, in `test/card.test.js`:
    diagnostics parameter to leak one through.
 5. **Determinism** — two renders are byte-identical, and the committed file is what a fresh render
    produces.
+6. **Credit** — the credit paragraph has the form the catalogue asks for, names the provider as the
+   document does, carries no translated value, overlaps the diagnostics only in the dataset title,
+   and changes nothing else on the card.
 
 **No test here confirms that the card renders.** Nothing opens a browser, lays out a box or
 measures a colour, and none of these assertions would notice if the page came out unreadable.
