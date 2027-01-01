@@ -88,6 +88,8 @@ This is a **reference and demonstration tool**, not an operated service. It carr
 availability promise and no maintenance commitment. It exists to show that the bridge is
 buildable and to make its structural losses legible.
 
+Release v0.1.0 is archived with the DOI [`10.5281/zenodo.25877079`](https://doi.org/10.5281/zenodo.25877079).
+
 Contact: thomas@leala.io
 
 ## Licensing
